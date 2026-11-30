@@ -1,5 +1,5 @@
 import { isNil, omitBy } from 'lodash';
-import { AxiosRequestConfig } from 'axios';
+import { AxiosRequestConfig, GenericAbortSignal } from 'axios';
 import { decode } from 'qss';
 
 export const INITIAL_OPENAPI_URL = 'https://api.rabby.io';
@@ -28,7 +28,7 @@ export function genSignParams(config: AxiosRequestConfig) {
   };
 }
 
-export function sleep(ms = 0, signal?: AbortController['signal']) {
+export function sleep(ms = 0, signal?: GenericAbortSignal) {
   if (signal?.aborted || ms < 0) {
     return Promise.reject(new DOMException('Aborted', 'AbortError'));
   }
