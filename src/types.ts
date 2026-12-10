@@ -98,90 +98,8 @@ export interface Tx {
   v?: string;
 }
 
-export interface CopyTradeTokenItem extends TokenItem {
-  fdv: number | null;
-  buy_amount_24h: number;
-  buy_usd_value_24h: number;
-  price_curve_24h: { time_at: number; price: number }[];
-  create_at: number; // split page time, for next page start_time
-}
-
-export interface CopyTradeTokenListResponse {
-  token_list: CopyTradeTokenItem[];
-}
-
-export interface CopyTradeTokenItemV2 extends CopyTradeTokenItem {
-  buy_address_count: number;
-  token_create_at: number;
-  liquidity: number;
-  buy_amount: number;
-  buy_usd_value: number;
-  pnl_usd_value: number;
-  price_change: number;
-}
-export interface CopyTradeTokenListV2Response {
-  token_list: CopyTradeTokenItemV2[];
-  pagination: {
-    limit: number;
-    has_next: boolean;
-    next_cursor: string;
-  };
-}
-
 export interface CopyTradeSameToken extends TokenItem {
   liquidity: number; // Liquidity depth in USD
-}
-
-export interface CopyTradeRecentBuyItem {
-  id: string;
-  user_addr: string;
-  user_addr_pnl: {
-    id: string;
-    profit_usd_value: number;
-  };
-  chain_id: string;
-  token_id: string;
-  token_amount: number;
-  action: string;
-  buy_usd_value: number;
-  create_at: number;
-}
-
-export interface CopyTradeRecentBuyListResponse {
-  recent_buy_list: CopyTradeRecentBuyItem[];
-  total: number;
-}
-
-export interface CopyTradeRecentBuyItemV2 {
-  user_addr: string;
-  current_balance: number;
-  buy_usd_value: number;
-  buy_amount: number;
-  buy_price: number;
-  sell_usd_value: number;
-  sell_amount: number;
-  sell_price: number;
-  pnl_usd_value: number;
-  realized_pnl_usd_value: number;
-  unrealized_pnl_usd_value: number;
-  last_buy_at: string;
-}
-export interface CopyTradeRecentBuyListV2Response {
-  recent_buy_list: CopyTradeRecentBuyItemV2[];
-  pagination: {
-    limit: number;
-    has_next: boolean;
-    next_cursor: string;
-  };
-}
-
-export interface CopyTradePnlItem extends TokenItem {
-  profit_usd_value: number;
-  protocol_id?: string;
-}
-
-export interface CopyTradePnlListResponse {
-  pnl_list: CopyTradePnlItem[];
 }
 
 export interface Eip1559Tx {
@@ -1554,39 +1472,6 @@ export interface HistoryCurve {
     create_at: number;
     data: { usd_value_list: number[][] };
     id: number;
-  };
-}
-
-export interface NodeStatus {
-  id: string;
-  chain_id: string;
-  features: {
-    signature_decode: boolean;
-    tx_simulation: boolean;
-    security_check: boolean;
-    evm_tracing: boolean;
-  };
-  tags: string[];
-  official_node_height: number;
-  official_node_timestamp: number;
-  rabby_node_height: number;
-  rabby_data_service_height: number;
-  chain: {
-    id: string;
-    network_id: number;
-    name: string;
-    token_id: string;
-    token_symbol: string;
-    logo_url: string;
-    svg_logo_url: string;
-    block_interval: number;
-    start_at: string;
-    prefix: string;
-    wrapped: string;
-    explorer_host: string;
-    is_support_archive: boolean;
-    eip_1559: boolean;
-    white_logo_url: string;
   };
 }
 
