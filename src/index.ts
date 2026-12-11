@@ -1431,6 +1431,8 @@ export class OpenApiService {
     fee_rate?: number;
     tx_id: string;
     tx: Tx;
+    /** Scenario that started the swap, e.g. `swap`, `convert_dust`. */
+    tag?: string;
   }) => {
     const { data } = await this.request.post('/v1/wallet/swap_trade', params);
     return data;
@@ -2472,6 +2474,8 @@ export class OpenApiService {
     rabby_fee: number;
     fee_rate?: number;
     duration?: number;
+    /** Scenario that started the bridge, e.g. `bridge`, `meme_coin`. */
+    tag?: string;
   }): Promise<{ success: boolean }> => {
     const { data } = await this.request.post('/v1/bridge/history', params);
     return data;

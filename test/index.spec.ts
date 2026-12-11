@@ -74,6 +74,51 @@ describe('rabby-api', () => {
     ).rejects.toThrow(error);
   });
 
+  it('postSwap and postBridgeHistory send the scenario tag', async () => {
+    const post = jest.fn().mockResolvedValue({ data: { success: true } });
+    service.request = { post } as any;
+    const tx = { from: '0x1', to: '0x2', data: '0x', value: '0x0' } as any;
+
+    await service.postSwap({
+      quote: {
+        pay_token_id: 'eth',
+        pay_token_amount: 1,
+        receive_token_id: 'usdc',
+        receive_token_amount: 2,
+        slippage: 0.01,
+      },
+      dex_id: 'dex',
+      tx_id: '0xhash',
+      tx,
+      tag: 'convert_dust',
+    });
+    await service.postBridgeHistory({
+      aggregator_id: 'agg',
+      bridge_id: 'bridge',
+      from_chain_id: 'eth',
+      from_token_id: 'eth',
+      from_token_amount: 1,
+      to_chain_id: 'arb',
+      to_token_id: 'eth',
+      to_token_amount: 1,
+      tx_id: '0xhash',
+      tx,
+      rabby_fee: 0,
+      tag: 'meme_coin',
+    });
+
+    expect(post).toHaveBeenNthCalledWith(
+      1,
+      '/v1/wallet/swap_trade',
+      expect.objectContaining({ tag: 'convert_dust' })
+    );
+    expect(post).toHaveBeenNthCalledWith(
+      2,
+      '/v1/bridge/history',
+      expect.objectContaining({ tag: 'meme_coin' })
+    );
+  });
+
   it('init', async () => {
     await service.init(MOCK_HF);
     expect(service.ethRpc).toBeDefined();
