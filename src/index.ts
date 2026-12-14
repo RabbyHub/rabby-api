@@ -121,6 +121,12 @@ import {
   StakingPoolListResponse,
   StakingPoolParams,
   StakingPoolResponse,
+  SafeQueueConfirmation,
+  SafeQueueMessage,
+  SafeQueueMessageCreate,
+  SafeQueuePage,
+  SafeQueueTransaction,
+  SafeQueueTransactionCreate,
 } from './types';
 
 interface OpenApiStore {
@@ -459,6 +465,118 @@ export class OpenApiService {
         signature,
       }
     );
+  };
+
+  // Safe Queue Service，经 rabby-api /v2/safe-tx-service 中转，只开放了下面这几个接口。
+  // 所有链共用一个地址，链 ID 放在请求体或查询参数里；路径末尾不带斜杠。
+  // 错误是 422 或 409，body 为 {"detail": string | [{loc, msg, type}]}。
+
+  getSafeQueuePendingTransactions = async ({
+    safeAddress,
+    chainIds,
+    limit,
+    offset,
+  }: {
+    safeAddress: string;
+    chainIds: Array<string | number>;
+    limit?: number;
+    offset?: number;
+  }): Promise<SafeQueuePage<SafeQueueTransaction>> => {
+    const { data } = await this.request.get(
+      '/v2/safe-tx-service/api/v1/multisig-transactions/queue',
+      {
+        params: {
+          // 格式是 address:chainId[:chainId...]。拼成一个字符串：axios 会把数组序列化成 safes[]=...
+          safes: [safeAddress, ...chainIds].join(':'),
+          limit,
+          offset,
+        },
+      }
+    );
+    return data;
+  };
+
+  proposeSafeQueueTransaction = async ({
+    data,
+  }: {
+    data: SafeQueueTransactionCreate;
+  }): Promise<SafeQueueTransaction> => {
+    const { data: transaction } = await this.request.post(
+      '/v2/safe-tx-service/api/v1/multisig-transactions',
+      data
+    );
+    return transaction;
+  };
+
+  addSafeQueueTransactionSignatures = async ({
+    safeTxHash,
+    signatures,
+  }: {
+    safeTxHash: string;
+    signatures: string[];
+  }): Promise<SafeQueueConfirmation[]> => {
+    const { data } = await this.request.post(
+      `/v2/safe-tx-service/api/v1/multisig-transactions/${safeTxHash}/signatures`,
+      { signatures }
+    );
+    return data;
+  };
+
+  getSafeQueueMessages = async ({
+    safeAddress,
+    chainId,
+    limit,
+    offset,
+  }: {
+    safeAddress: string;
+    chainId?: string | number;
+    limit?: number;
+    offset?: number;
+  }): Promise<SafeQueuePage<SafeQueueMessage>> => {
+    const { data } = await this.request.get(
+      `/v2/safe-tx-service/api/v1/safes/${safeAddress}/messages`,
+      { params: { chainId, limit, offset } }
+    );
+    return data;
+  };
+
+  addSafeQueueMessage = async ({
+    safeAddress,
+    data,
+  }: {
+    safeAddress: string;
+    data: SafeQueueMessageCreate;
+  }): Promise<SafeQueueMessage> => {
+    const { data: message } = await this.request.post(
+      `/v2/safe-tx-service/api/v1/safes/${safeAddress}/messages`,
+      data
+    );
+    return message;
+  };
+
+  getSafeQueueMessage = async ({
+    messageHash,
+  }: {
+    messageHash: string;
+  }): Promise<SafeQueueMessage> => {
+    const { data } = await this.request.get(
+      `/v2/safe-tx-service/api/v1/messages/${messageHash}`
+    );
+    return data;
+  };
+
+  addSafeQueueMessageSignatures = async ({
+    messageHash,
+    signatures,
+  }: {
+    messageHash: string;
+    signatures: string[];
+  }): Promise<SafeQueueConfirmation[]> => {
+    const { data } = await this.request.post(
+      `/v2/safe-tx-service/api/v1/messages/${messageHash}/signatures`,
+      { signatures }
+    );
+    return data;
   };
 
   asyncJob = <T = any>(

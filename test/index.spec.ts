@@ -206,6 +206,86 @@ describe('rabby-api', () => {
     expect(rnUploadCall[2].transformRequest('data')).toBe('data');
   });
 
+  it('Safe Queue Service APIs', async () => {
+    const SAFE = '0x5aFE3855358E112B5647B952709E6165e1c1eEEe';
+    const SAFE_TX_HASH = `0x${'cd'.repeat(32)}`;
+    const MESSAGE_HASH = `0x${'ab'.repeat(32)}`;
+    const get = jest.fn().mockResolvedValue({ data: 'get-result' });
+    const post = jest.fn().mockResolvedValue({ data: 'post-result' });
+    service.request = { get, post } as any;
+
+    await expect(
+      service.getSafeQueuePendingTransactions({
+        safeAddress: SAFE,
+        chainIds: ['1', 137],
+        limit: 100,
+      })
+    ).resolves.toBe('get-result');
+    expect(get).toHaveBeenLastCalledWith(
+      '/v2/safe-tx-service/api/v1/multisig-transactions/queue',
+      { params: { safes: `${SAFE}:1:137`, limit: 100, offset: undefined } }
+    );
+
+    const transaction = {
+      chainId: 1,
+      safe: SAFE,
+      to: SAFE,
+      value: '1000000000000000000000',
+      data: null,
+      operation: 0,
+      safeTxGas: '0',
+      baseGas: '0',
+      gasPrice: '0',
+      gasToken: null,
+      refundReceiver: null,
+      nonce: '7',
+      signatures: ['0x01'],
+    };
+    await expect(
+      service.proposeSafeQueueTransaction({ data: transaction })
+    ).resolves.toBe('post-result');
+    expect(post).toHaveBeenLastCalledWith(
+      '/v2/safe-tx-service/api/v1/multisig-transactions',
+      transaction
+    );
+
+    await service.addSafeQueueTransactionSignatures({
+      safeTxHash: SAFE_TX_HASH,
+      signatures: ['0x02'],
+    });
+    expect(post).toHaveBeenLastCalledWith(
+      `/v2/safe-tx-service/api/v1/multisig-transactions/${SAFE_TX_HASH}/signatures`,
+      { signatures: ['0x02'] }
+    );
+
+    await service.getSafeQueueMessages({ safeAddress: SAFE, chainId: '10' });
+    expect(get).toHaveBeenLastCalledWith(
+      `/v2/safe-tx-service/api/v1/safes/${SAFE}/messages`,
+      { params: { chainId: '10', limit: undefined, offset: undefined } }
+    );
+
+    const message = { chainId: 10, message: 'hello', signatures: ['0x03'] };
+    await service.addSafeQueueMessage({ safeAddress: SAFE, data: message });
+    expect(post).toHaveBeenLastCalledWith(
+      `/v2/safe-tx-service/api/v1/safes/${SAFE}/messages`,
+      message
+    );
+
+    await service.getSafeQueueMessage({ messageHash: MESSAGE_HASH });
+    expect(get).toHaveBeenLastCalledWith(
+      `/v2/safe-tx-service/api/v1/messages/${MESSAGE_HASH}`
+    );
+
+    await service.addSafeQueueMessageSignatures({
+      messageHash: MESSAGE_HASH,
+      signatures: ['0x04'],
+    });
+    expect(post).toHaveBeenLastCalledWith(
+      `/v2/safe-tx-service/api/v1/messages/${MESSAGE_HASH}/signatures`,
+      { signatures: ['0x04'] }
+    );
+  });
+
   it('staking APIs', async () => {
     const catchFn = jest.fn();
 
