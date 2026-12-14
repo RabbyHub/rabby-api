@@ -3080,3 +3080,96 @@ export type StakingPoolCurveResponse =
     };
 
 export type StakingPoolCurveResponseApi = StakingPoolCurveResponse;
+
+/**
+ * Safe Queue Service，经 rabby-api /v2/safe-tx-service 中转。
+ * 数值是十进制字符串；to、gasToken、refundReceiver 未设置或为零地址时是 null。
+ * https://docs.safe.global/core-api/safe-queue-service-migration
+ */
+export interface SafeQueuePage<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
+export interface SafeQueueConfirmation {
+  owner: string;
+  signature: string;
+  signatureType: string;
+  created: string;
+  modified: string;
+}
+
+export interface SafeQueueTransaction {
+  safeTxHash: string;
+  chainId: string;
+  safe: string;
+  nonce: string;
+  proposer: string | null;
+  proposedVia: string;
+  proposedBy: string | null;
+  to: string | null;
+  value: string;
+  data: string | null;
+  operation: number;
+  safeTxGas: string;
+  baseGas: string;
+  gasPrice: string;
+  gasToken: string | null;
+  refundReceiver: string | null;
+  failed: boolean | null;
+  notes: string | null;
+  originName: string | null;
+  originUrl: string | null;
+  txHash: string | null;
+  executor: string | null;
+  created: string;
+  modified: string;
+  confirmations: SafeQueueConfirmation[];
+}
+
+/** 数值可以传整数或十进制字符串，超过 2^53 的要传字符串 */
+export interface SafeQueueTransactionCreate {
+  chainId: number | string;
+  safe: string;
+  to: string | null;
+  value: string;
+  data: string | null;
+  operation: number;
+  safeTxGas: number | string;
+  baseGas: number | string;
+  gasPrice: number | string;
+  gasToken: string | null;
+  refundReceiver: string | null;
+  nonce: number | string;
+  signatures: string[];
+  originName?: string | null;
+  originUrl?: string | null;
+  notes?: string | null;
+}
+
+export interface SafeQueueMessage {
+  messageHash: string;
+  chainId: string;
+  safe: string;
+  message: string | Record<string, any>;
+  proposer: string;
+  proposedVia: string;
+  proposedBy: string | null;
+  confirmations: SafeQueueConfirmation[];
+  preparedSignature: string | null;
+  preparedSignatureEip1271: string | null;
+  originName: string | null;
+  originUrl: string | null;
+  created: string;
+  modified: string;
+}
+
+export interface SafeQueueMessageCreate {
+  chainId: number | string;
+  message: string | Record<string, any>;
+  signatures: string[];
+  originName?: string | null;
+  originUrl?: string | null;
+}
